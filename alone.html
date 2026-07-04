@@ -1,0 +1,533 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<style>:root{
+    --white:#ffffff;
+    --paper:#f8f6f0;
+    --line:#e6e1d3;
+    --text:#211d17;
+    --muted:#847c6c;
+    --green:#024a3c;
+    --green-dark:#01342b;
+    --gold:#b3894f;
+  }#alone-locator, #alone-locator *{box-sizing:border-box; margin:0; padding:0;}#alone-locator html, #alone-locator{ max-width:100%; overflow-x:hidden; }#alone-locator{
+    font-family:'Vazirmatn', sans-serif;
+    background:var(--white);
+    color:var(--text);
+    direction:rtl;
+  }#alone-locator .num{ font-family:'Space Grotesk','Vazirmatn',sans-serif; direction:ltr; unicode-bidi:isolate; }#alone-locator a{ color:inherit; }#alone-locator /* ---------- HEADER ---------- */
+  .page-head{ max-width:100%; margin:0 auto; padding:44px 24px 0; }#alone-locator .search-row{
+    max-width:760px; margin:0 auto 10px;
+    display:flex; align-items:center; gap:18px;
+    min-width:0;
+  }#alone-locator .search-box{
+    flex:1; display:flex; align-items:center; gap:10px;
+    border:1px solid var(--line); border-radius:4px;
+    padding:13px 16px;
+    min-width:0;
+  }#alone-locator .search-box svg{ flex:none; opacity:.55; }#alone-locator .search-box input{
+    flex:1; border:none; outline:none; font-family:inherit; font-size:14.5px; background:transparent;
+    min-width:0;
+  }#alone-locator .search-box button{
+    border:none; background:transparent; cursor:pointer; opacity:.5; font-size:15px; line-height:1;
+  }#alone-locator .use-loc{
+    white-space:nowrap; font-size:13.5px; text-decoration:underline; cursor:pointer;
+    background:none; border:none; font-family:inherit; color:var(--text);
+  }#alone-locator .sample-note{
+    text-align:center; font-size:12px; color:var(--muted); margin:14px 0 0;
+  }#alone-locator /* ---------- FILTER / SORT STRIP ---------- */
+  .filter-strip{
+    background:var(--paper); border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    margin-top:26px;
+  }#alone-locator .filter-inner{
+    max-width:100%; margin:0 auto; padding:16px 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
+    min-width:0;
+  }#alone-locator .filter-group{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-width:0; }#alone-locator .filter-group .lbl{ font-size:12.5px; color:var(--muted); margin-left:4px; }#alone-locator .pill{
+    font-family:inherit; font-size:13px; background:var(--white);
+    border:1px solid var(--line); border-radius:4px; padding:7px 16px; cursor:pointer;
+    color:var(--text);
+  }#alone-locator .pill.active{ border-color:var(--text); font-weight:600; background:var(--white); }#alone-locator .pill.tone.active{ background:var(--green); border-color:var(--green); color:var(--white); }#alone-locator /* ---------- LAYOUT ---------- */
+  .layout{
+    max-width:100%; margin:0 auto; padding:26px 24px 70px;
+    display:grid; grid-template-columns:1fr 1.05fr; gap:24px; align-items:start;
+  }#alone-locator .layout > *{ min-width:0; }#alone-locator .list-head{ margin-bottom:16px; }#alone-locator .list-head h2{ font-size:17px; font-weight:700; }#alone-locator .list-head p{ font-size:13px; color:var(--muted); margin-top:3px; }#alone-locator .cards{ display:flex; flex-direction:column; gap:14px; max-height:700px; overflow:auto; padding-left:8px; }#alone-locator .cards::-webkit-scrollbar{ width:5px; }#alone-locator .cards::-webkit-scrollbar-thumb{ background:var(--line); border-radius:10px; }#alone-locator .card{
+    border:1px solid var(--green); border-radius:4px; padding:18px 20px;
+    cursor:pointer; transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }#alone-locator .card:hover{ box-shadow:0 6px 18px -12px rgba(2,74,60,.35); }#alone-locator .card.active{ background:rgba(2,74,60,.04); box-shadow:0 6px 20px -10px rgba(2,74,60,.4); }#alone-locator .card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }#alone-locator .card-name{ font-size:16px; font-weight:700; }#alone-locator .card-dist{ display:flex; align-items:center; gap:5px; font-size:12.5px; text-decoration:underline; color:var(--green); white-space:nowrap;}#alone-locator .tag-city{
+    font-size:11px; color:var(--gold); background:rgba(179,137,79,.1);
+    padding:4px 10px; border-radius:3px; font-weight:600; white-space:nowrap;
+  }#alone-locator .card-addr{ font-size:13.3px; color:var(--muted); line-height:1.85; margin-top:6px; }#alone-locator .contact-row{ display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px; }#alone-locator .contact-row a{ font-size:13px; text-decoration:underline; }#alone-locator .contact-row .lbl{ color:var(--muted); font-size:12px; margin-left:3px; }#alone-locator .card-actions{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:16px; padding-top:14px; border-top:1px solid var(--line);
+  }#alone-locator .btn-outline{
+    appearance:none; -webkit-appearance:none;
+    border:1px solid var(--text); background:var(--white); color:var(--text);
+    font-family:inherit; font-size:12.5px; font-weight:600; letter-spacing:.4px;
+    padding:10px 16px; border-radius:3px; cursor:pointer; text-decoration:none;
+  }#alone-locator .btn-outline:hover{ background:var(--green); border-color:var(--green); color:var(--white); }#alone-locator .link-plain{ font-size:12.5px; text-decoration:underline; cursor:pointer; background:none; border:none; font-family:inherit; }#alone-locator .empty{ text-align:center; padding:60px 20px; color:var(--muted); border:1px dashed var(--line); border-radius:6px; font-size:14px; }#alone-locator /* ---------- MAP ---------- */
+  .map-col{ position:sticky; top:20px; display:flex; flex-direction:column; gap:10px; }#alone-locator .map-hint{ font-size:12px; color:var(--muted); text-align:center; }#alone-locator .map-frame{ position:relative; border:1px solid var(--line); border-radius:4px; overflow:hidden; height:660px; background:var(--paper); }#alone-locator #mapEl{ width:100%; height:100%; }#alone-locator /* Leaflet popup — white card matching the reference screenshot, #alone-locator polished */
+  .leaflet-popup{ margin-bottom:10px; }#alone-locator .leaflet-popup-content-wrapper{ background:#fff; color:var(--text); border-radius:10px; box-shadow:0 14px 34px -10px rgba(2,74,60,.4); padding:2px; }#alone-locator .leaflet-popup-content{ margin:14px 16px; min-width:210px; max-width:250px; direction:rtl; }#alone-locator .leaflet-popup-tip{ background:#fff; }#alone-locator .leaflet-popup-close-button{
+    color:var(--muted) !important; font-size:16px !important;
+    left:6px !important; right:auto !important; top:6px !important;
+    width:22px !important; height:22px !important;
+    display:flex; align-items:center; justify-content:center;
+  }#alone-locator .pop-city{
+    display:inline-block; font-size:10.5px; color:var(--gold); font-weight:700;
+    background:rgba(179,137,79,.12); padding:2px 9px; border-radius:20px; margin-bottom:6px;
+  }#alone-locator .pop-name{ color:var(--green); font-weight:700; font-size:14.5px; margin-bottom:5px; line-height:1.4; }#alone-locator .pop-addr{ font-size:12.3px; color:var(--muted); line-height:1.9; margin-bottom:8px; }#alone-locator .pop-phone{ font-size:12px; color:var(--text); margin-bottom:8px; }#alone-locator .pop-phone a{ text-decoration:underline; }#alone-locator .pop-dist{ font-size:11.5px; color:var(--green); font-weight:600; margin-bottom:6px; }#alone-locator .pop-link{ font-size:12px; font-weight:600; color:var(--green); text-decoration:underline; }#alone-locator /* Fallback illustrative overview (used only if the map script is blocked) */
+  .map-overview{
+    position:relative; height:100%; width:100%;
+    background-color:var(--paper);
+    background-image: radial-gradient(var(--line) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }#alone-locator .ov-marker{ position:absolute; transform:translate(-50%,-100%); display:flex; flex-direction:column; align-items:center; cursor:pointer; z-index:2; }#alone-locator .ov-marker svg{ width:26px; height:26px; filter:drop-shadow(0 2px 4px rgba(2,74,60,.35)); }#alone-locator .ov-badge{
+    position:absolute; top:-5px; left:16px; background:var(--text); color:#fff; font-size:10px; font-weight:700;
+    min-width:16px; height:16px; padding:0 3px; border-radius:8px; display:flex; align-items:center; justify-content:center; border:1.5px solid #fff;
+  }#alone-locator .ov-label{
+    margin-top:2px; font-size:10.5px; font-weight:600; color:var(--text); background:rgba(255,255,255,.92);
+    padding:1px 7px; border-radius:3px; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.12);
+  }#alone-locator .ov-marker.active .ov-label{ background:var(--green); color:#fff; }#alone-locator .ov-compass{ position:absolute; top:8px; left:10px; font-size:11px; color:var(--muted); font-weight:700; z-index:2; }#alone-locator .ov-fallback-note{
+    position:absolute; bottom:8px; left:50%; transform:translateX(-50%); font-size:10.5px; color:var(--muted);
+    background:rgba(255,255,255,.9); padding:3px 10px; border-radius:10px; z-index:3;
+  }
+
+  @media (max-width:960px){#alone-locator .layout{ grid-template-columns:1fr; padding:20px 16px 60px; gap:18px; }#alone-locator .map-col{ position:static; order:-1; }#alone-locator .map-frame{ height:360px; }#alone-locator .cards{ max-height:none; padding-left:0; }#alone-locator .search-row{ flex-direction:column; align-items:stretch; gap:10px; max-width:100%; }#alone-locator .use-loc{ text-align:center; padding:6px 0; }#alone-locator .page-head{ padding:28px 16px 0; }#alone-locator .filter-strip{ margin-top:18px; }#alone-locator .filter-inner{ flex-direction:column; align-items:stretch; gap:12px; padding:14px 16px; min-width:0; }#alone-locator .filter-group{ flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; min-width:0; width:100%; }#alone-locator .filter-group::-webkit-scrollbar{ height:4px; }#alone-locator .filter-group::-webkit-scrollbar-thumb{ background:var(--line); border-radius:10px; }#alone-locator .filter-group .lbl{ white-space:nowrap; }#alone-locator .pill{ white-space:nowrap; flex:none; }#alone-locator .card{ padding:14px 16px; }#alone-locator .card-name{ font-size:15px; }#alone-locator .card-actions{ flex-wrap:wrap; gap:10px; }#alone-locator .card-actions .btn-outline{ flex:1 1 auto; text-align:center; }#alone-locator .card-actions .link-plain{ flex:1 1 auto; text-align:center; }
+  }
+
+  @media (max-width:480px){#alone-locator .map-frame{ height:300px; }#alone-locator .layout{ padding:16px 12px 48px; }#alone-locator .page-head{ padding:22px 12px 0; }#alone-locator .filter-strip .filter-inner{ padding:12px; }#alone-locator .card{ padding:12px 14px; }#alone-locator .leaflet-popup-content{ min-width:180px; max-width:210px; }
+  }
+</style>
+
+<div id="alone-locator" dir="rtl">
+<div class="page-head">
+  <div class="search-row">
+    <div class="search-box">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="searchInput" type="text" placeholder="شهر یا نام شعبه را وارد کنید" aria-label="جست‌وجوی شهر یا نام شعبه">
+      <button id="clearBtn" title="پاک کردن">✕</button>
+    </div>
+    <button class="use-loc" id="nearBtn">استفاده از موقعیت من</button>
+  </div>
+  <p class="sample-note" id="locStatus"></p>
+</div>
+
+<div class="filter-strip">
+  <div class="filter-inner">
+    <div class="filter-group" id="cityFilterGroup">
+      <span class="lbl">فیلتر بر اساس شهر:</span>
+      <button class="pill tag-filter active" data-tag="">همه</button>
+    </div>
+    <div class="filter-group">
+      <span class="lbl">مرتب‌سازی:</span>
+      <button class="pill tone sort-btn active" data-sort="rec">پیشنهادی</button>
+      <button class="pill tone sort-btn" data-sort="dist">نزدیک‌ترین</button>
+    </div>
+  </div>
+</div>
+
+<main class="layout">
+  <section class="list-col">
+    <div class="list-head">
+      <h2 id="listTitle">شعبه یافت شد</h2>
+      <p id="listSub">موقعیت: سراسر ایران و شعب بین‌المللی</p>
+    </div>
+    <div class="cards" id="cardsWrap"></div>
+    <div class="empty" id="emptyState" style="display:none;">شعبه‌ای با این مشخصات پیدا نشد.</div>
+  </section>
+
+  <aside class="map-col">
+    <div class="map-hint">روی هر نشانگر کلیک کنید تا اطلاعات آن شعبه نمایش داده شود</div>
+    <div class="map-frame">
+      <div id="mapEl"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+  // برای اضافه/ویرایش کردن شعبه، به آرایه‌ی «branches» زیر همین کامنت‌ها برید
+  // (راهنمای کامل هر فیلد رو دقیقاً بالای آرایه نوشتیم)
+  console.log('[Alone Locator] script started — if you do NOT see this in the console, the <script> tag was stripped/blocked by WordPress or a security plugin.');
+
+  // =====================================================================
+  // راهنمای اضافه/ویرایش کردن شعبه (این بخش رو خودتون هم می‌تونید ویرایش کنید)
+  // =====================================================================
+  // هر شعبه یک {...} هست که با کاما از بقیه جدا می‌شه. برای اضافه کردن
+  // شعبه‌ی جدید، کافیه یک خط شبیه بقیه در همین آرایه (بین [ و ]) اضافه کنید.
+  //
+  // فیلدهای هر شعبه:
+  //   city      : (اجباری) اسم شهر — دقیقاً همین مقدار برای فیلتر «بر اساس شهر» استفاده می‌شه.
+  //               اگه یک شهر جدید بنویسید، یک دکمه‌ی فیلتر جدید خودکار ساخته می‌شه.
+  //   name      : (اجباری) اسم شعبه، همونی که بالای کارت نشون داده می‌شه.
+  //   address   : (اجباری) آدرس کامل، هم روی کارت و هم توی پاپ‌آپ نقشه نشون داده می‌شه.
+  //   phone     : (اختیاری) شماره تلفن ثابت/موبایل، به‌صورت لینک تماس نمایش داده می‌شه.
+  //   phoneExt  : (اختیاری) داخلی، جلوی شماره تلفن توی پرانتز نشون داده می‌شه.
+  //   whatsapp  : (اختیاری) شماره واتساپ، به‌صورت لینک wa.me نمایش داده می‌شه.
+  //   email     : (اختیاری) برای شعبی که فقط ایمیل دارن (مثل شعب خارج از کشور).
+  //   website   : (اختیاری) برای شعبی که فقط سایت دارن، بدون https:// بنویسید.
+  //   hours     : (اختیاری) ساعات کاری، به همون شکلی که می‌نویسید نمایش داده می‌شه.
+  //   note      : (اختیاری) یک یادداشت زرد رنگ زیر آدرس (مثلاً برای اطلاع‌رسانی خطا/تغییر آدرس).
+  //   lat, lng  : (اجباری، برای نقشه) مختصات جغرافیایی شعبه.
+  //
+  // ⚠️ نکته‌ی مهم درباره‌ی lat/lng (مختصات):
+  //   1) به گوگل‌مپ برید و آدرس شعبه رو سرچ کنید.
+  //   2) روی نقطه‌ی دقیق روی نقشه راست‌کلیک کنید؛ اولین گزینه دو عدد مثل
+  //      "35.7594, 51.4460" هست — همونو کپی کنید.
+  //   3) عدد اول = lat (عرض جغرافیایی)، عدد دوم = lng (طول جغرافیایی).
+  //   اگه مختصات رو ندونید/اشتباه بذارید، کارت و لیست شعبه درست کار می‌کنه
+  //   ولی پین اون شعبه روی نقشه جای درستی نمی‌افته.
+  //
+  // نمونه‌ی یک شعبه‌ی جدید که می‌تونید کپی/پیست و ویرایش کنید:
+  //   { city:"اصفهان", name:"شعبه چهارباغ", address:"اصفهان، چهارباغ عباسی، پلاک ۱۰",
+  //     phone:"031-32220000", whatsapp:"0912-0000000", hours:"۱۰:۰۰ الی ۲۱:۰۰",
+  //     lat:32.6546, lng:51.6680 },
+  // =====================================================================
+  const branches = [
+    { city:"تهران", name:"اپال", address:"سعادت آباد، میدان کتاب، بلوار کوهستان، مرکز خرید اپال، طبقه 2، واحد 259", phone:"021-26350788", whatsapp:"0903-9037776", hours:"۱۰:۰۰ الی ۲۲:۰۰", lat:35.7809, lng:51.3706 },
+    { city:"تهران", name:"اپال ۲", address:"سعادت آباد، میدان کتاب، بلوار کوهستان، مرکز خرید اپال، طبقه GA، واحد 13", phone:"021-22386472", whatsapp:"0903-9037776", hours:"۱۰:۰۰ الی ۲۲:۰۰", lat:35.7810, lng:51.3708 },
+    { city:"تهران", name:"لیدوما", address:"شهرک غرب، بلوار فرحزادی، ابتدای سیما ایران، مجتمع لیدوما، طبقه همکف، راهرو C، واحد 56", phone:"021-86090510", hours:"۱۰:۰۰ الی ۲۲:۰۰", lat:35.7597, lng:51.3574 },
+    { city:"تهران", name:"کوروش مال (F-1)", address:"بزرگراه ستاری، مجتمع کوروش، طبقه منفی یک، پلاک 32", phone:"021-44969759", whatsapp:"0902-0822844", hours:"۱۱:۰۰ الی ۲۳:۰۰", lat:35.7716, lng:51.3009 },
+    { city:"تهران", name:"کوروش مال (F-2)", address:"بزرگراه ستاری، مجتمع کوروش، طبقه منفی یک، پلاک 32", phone:"021-44971937", whatsapp:"0903-1355309", hours:"۱۱:۰۰ الی ۲۳:۰۰", lat:35.7718, lng:51.3011 },
+    { city:"تهران", name:"تیراژه", address:"بزرگراه اشرفی اصفهانی، مجتمع تیراژه، طبقه همکف، واحد 51", phone:"021-44494453", whatsapp:"0903-9037774", hours:"۱۰:۳۰ الی ۲۲:۳۰", lat:35.7452, lng:51.3379 },
+    { city:"تهران", name:"تیراژه (کانتر)", address:"بزرگراه اشرفی اصفهانی، مجتمع تیراژه، طبقه همکف، غرفه اول، سمت راست", phone:"021-44494340", whatsapp:"0903-9037774", hours:"۱۰:۳۰ الی ۲۲:۳۰", lat:35.7453, lng:51.3381 },
+    { city:"کرج", name:"مهرداد مال", address:"کرج، عظیمیه، بلوار شریعتی، مهرداد مال، طبقه 2، واحد 241", phone:"026-35777241", whatsapp:"0903-0966483", hours:"۱۰:۰۰ الی ۲۲:۰۰", lat:35.8283, lng:50.9856 },
+    { city:"تهران", name:"پاسداران", address:"خیابان پاسداران، بین گلستان اول و دوم، جنب پروتئین صدف، پلاک 341", phone:"021-22559208", whatsapp:"0903-9037775", hours:"۱۰:۳۰ الی ۲۲:۳۰", lat:35.7594, lng:51.4460 },
+    { city:"تهران", name:"اندیشه", address:"سهروردی شمالی، میدان پالیزی، جنب درب ورودی پارکینگ پاساژ اندیشه، پلاک 6", phone:"021-88731152", whatsapp:"0903-5106525", hours:"۱۰:۳۰ الی ۲۲:۳۰", lat:35.7325, lng:51.4341 },
+    { city:"تهران", name:"هدیش مال", address:"میدان هروی، خیابان موسوی، مجتمع تجاری هدیش مال، واحد 151", phone:"021-26644753", whatsapp:"0902-1614759", hours:"۱۰:۳۰ الی ۲۲:۳۰", lat:35.7455, lng:51.4784 },
+    { city:"تهران", name:"مرکز خرید طوبی", address:"بلوار علیمردانی، پاساژ طوبی، طبقه اول، راهروی B، پلاک 217", phone:"021-46086198", whatsapp:"0912-5131477", hours:"۱۰:۰۰ الی ۲۲:۰۰", lat:35.7042, lng:51.2312 },
+    { city:"شیراز", name:"هتل بزرگ شیراز", address:"دروازه قرآن، هتل بزرگ شیراز، طبقه 6، پلاک 17 — کد پستی 7144994343", phone:"071-33660000", phoneExt:"داخلی 605", whatsapp:"0903-1297809", hours:"۱۰:۰۰ الی ۲۲:۰۰", lat:29.6395, lng:52.5350 },
+    { city:"شیراز", name:"شیراز مال", address:"شیراز مال، طبقه همکف، پلاک G103", phone:"071-36470169", whatsapp:"0903-1257810", hours:"۱۰:۰۰ الی ۲۲:۰۰", lat:29.6100, lng:52.5311 },
+    { city:"شیراز", name:"پین‌پلازا", address:"بلوار دکتر شریعتی (معالی‌آباد)، بلوار دوستان، مجتمع تجاری پین‌پلازا، طبقه ۱-", phone:"071-36537854", whatsapp:"0938-5676232", hours:"۱۰:۰۰ الی ۲۲:۰۰", lat:29.5713, lng:52.5069 },
+    { city:"رشت", name:"رشت ۱", address:"رشت، گلسار، تقاطع گلسار و دیلمان، گالری اِلون", phone:"013-33754516", whatsapp:"0903-5047773", hours:"۱۰:۰۰ الی ۲۲:۰۰", lat:37.2808, lng:49.5832 },
+    { city:"رشت", name:"رشت ۲", address:"رشت، گلسار، نبش کوچه 112، گالری ایده", phone:"013-33730828", hours:"۱۰:۰۰ الی ۲۲:۰۰", lat:37.2790, lng:49.5810 },
+    { city:"گرمسار", name:"گرمسار", address:"گرمسار، ضلع شرقی میدان امام، جنب بانک رفاه مرکزی، گالری الون", phone:"023-34225755", hours:"۰۷:۳۰ الی ۱۳:۰۰ – ۱۷:۰۰ الی ۲۱:۰۰", lat:35.2160, lng:52.3400 },
+    { city:"کرمان", name:"کرمان", address:"کرمان، خیابان شفا، بعد از کوچه بیست و هفتم، گالری اِلون", phone:"034-32469722", hours:"۰۹:۳۰ الی ۱۳:۰۰ – ۱۶:۳۰ الی ۲۱:۰۰", lat:30.2839, lng:57.0834 },
+    { city:"دزفول", name:"همدان", address:"دزفول، بلوار اصلی فرهنگ‌شهر، بلوار ولیعصر، نبش فرهنگ 29", phone:"021-88731152", whatsapp:"0938-0646478", hours:"۱۱:۰۰ الی ۱۴:۰۰ – ۱۷:۰۰ الی ۲۳:۰۰", lat:32.3830, lng:48.4041, note:"⚠ نام این شعبه در سایت «همدان» ثبت شده ولی آدرس مربوط به دزفول است — پیشنهاد می‌شود این مورد را با سایت اصلی چک کنید." },
+    { city:"ایتالیا", name:"ایتالیا - ونیز", address:"Italia – Venezia, San Marco 4457", email:"info@bigiotteriaalone.com", lat:45.4342, lng:12.3388 },
+    { city:"استرالیا", name:"استرالیا - ملبورن", address:"Chadstone Shopping Centre, 1341 Dandenong Rd, Chadstone VIC 3148, Australia", website:"Goldengift.com.au", lat:-37.8862, lng:145.0794 },
+  ];
+
+  let activeTag = "";
+  let sortMode = "rec";
+  let activeIndex = null;
+  let userLatLng = null;
+
+  const cardsWrap = document.getElementById('cardsWrap');
+  const listTitle = document.getElementById('listTitle');
+  const listSub = document.getElementById('listSub');
+  const emptyState = document.getElementById('emptyState');
+  const searchInput = document.getElementById('searchInput');
+  const mapHint = document.querySelector('.map-hint');
+
+  const INTL_CITIES = ['ایتالیا', 'استرالیا'];
+
+  function haversine(lat1, lng1, lat2, lng2){
+    const R = 6371, toRad = d => d*Math.PI/180;
+    const dLat = toRad(lat2-lat1), dLng = toRad(lng2-lng1);
+    const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)**2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  }
+
+  // Escapes text before it's inserted via innerHTML — defense-in-depth in case
+  // branch data ever comes from a form/database instead of this static array.
+  function esc(str){
+    return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // Alone green pin with the sun mark inside — used for real Leaflet markers
+  function alonePinSVG(active){
+    const size = active ? 46 : 38;
+    return `<div style="width:${size}px;height:${size*1.3}px;filter:drop-shadow(0 3px 5px rgba(2,74,60,.4));">
+      <svg width="${size}" height="${size*1.3}" viewBox="0 0 40 52" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 0C9 0 0 8.9 0 20c0 14 20 32 20 32s20-18 20-32C40 8.9 31 0 20 0z" fill="#024a3c" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="20" cy="19" r="11.5" fill="#ffffff"/>
+        <path fill="#b3894f" d="M19.12,13.47 L20.00,8.40 L20.88,13.47 Z M23.29,14.47 L27.50,11.50 L24.53,15.71 Z M25.53,18.12 L30.60,19.00 L25.53,19.88 Z M24.53,22.29 L27.50,26.50 L23.29,23.53 Z M20.88,24.53 L20.00,29.60 L19.12,24.53 Z M16.71,23.53 L12.50,26.50 L15.47,22.29 Z M14.47,19.88 L9.40,19.00 L14.47,18.12 Z M15.47,15.71 L12.50,11.50 L16.71,14.47 Z"/>
+        <circle cx="20" cy="19" r="4.2" fill="none" stroke="#024a3c" stroke-width="2.4"/>
+      </svg>
+    </div>`;
+  }
+
+  let leafletMap = null, mapReady = false, leafletMarkers = {}, userMarker = null;
+
+  function initLeafletMap(){
+    if(typeof L === 'undefined') throw new Error('Leaflet did not load');
+    leafletMap = L.map('mapEl', { zoomControl:true }).setView([32.6, 53], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution:'&copy; OpenStreetMap contributors', maxZoom:18
+    }).addTo(leafletMap);
+
+    const icon = active => L.divIcon({
+      html: alonePinSVG(active), className:'',
+      iconSize:[active?46:38, (active?46:38)*1.3],
+      iconAnchor:[(active?46:38)/2, (active?46:38)*1.3],
+      popupAnchor:[0, -(active?46:38)*1.1]
+    });
+
+    branches.forEach((b, i) => {
+      const marker = L.marker([b.lat, b.lng], { icon: icon(false) }).addTo(leafletMap);
+      marker.bindPopup(`
+        <div class="pop-city">${esc(b.city)}</div>
+        <div class="pop-name">${esc(b.name)}</div>
+        <div class="pop-addr">${esc(b.address)}</div>
+        ${b.phone ? `<div class="pop-phone"><a href="tel:+98${b.phone.replace(/[^0-9]/g,'').replace(/^0/,'')}">${esc(b.phone)}</a></div>` : ''}
+        <a class="pop-link" target="_blank" rel="noopener"
+           href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.address)}">مسیریابی ←</a>
+      `, { maxWidth:250, minWidth:210 });
+      marker.on('click', () => selectBranch(i, false));
+      leafletMarkers[i] = marker;
+    });
+
+    mapReady = true;
+    if(mapHint) mapHint.textContent = 'روی هر نشانگر کلیک کنید تا اطلاعات آن شعبه نمایش داده شود';
+  }
+
+  function setUserMarkerOnMap(lat, lng){
+    if(!mapReady) return;
+    const html = `<div style="width:16px;height:16px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 5px rgba(59,130,246,.25);"></div>`;
+    const icon = L.divIcon({ html, className:'', iconSize:[16,16], iconAnchor:[8,8] });
+    if(userMarker) userMarker.setLatLng([lat,lng]);
+    else userMarker = L.marker([lat,lng], { icon, zIndexOffset:1000 }).addTo(leafletMap).bindPopup('شما اینجا هستید');
+  }
+
+  // ---- Fallback: illustrative overview (used only if the Leaflet script itself is blocked) ----
+  const PROJ = { lngMin:43, lngMax:61, latMin:24, latMax:39 };
+  function project(lat, lng){
+    return {
+      xPct: ((lng - PROJ.lngMin) / (PROJ.lngMax - PROJ.lngMin)) * 100,
+      yPct: ((PROJ.latMax - lat) / (PROJ.latMax - PROJ.latMin)) * 100
+    };
+  }
+  function sunMiniSVG(){
+    return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#b3894f" d="M95.0,48.2 L100.0,8.0 L105.0,48.2 Z M111.3,49.2 L128.4,12.5 L120.7,52.3 Z M126.4,55.2 L154.1,25.6 L134.5,61.1 Z M138.9,65.5 L174.4,45.9 L144.8,73.6 Z M147.7,79.3 L187.5,71.6 L150.8,88.7 Z M151.8,95.0 L192.0,100.0 L151.8,105.0 Z M150.8,111.3 L187.5,128.4 L147.7,120.7 Z M144.8,126.4 L174.4,154.1 L138.9,134.5 Z M134.5,138.9 L154.1,174.4 L126.4,144.8 Z M120.7,147.7 L128.4,187.5 L111.3,150.8 Z M105.0,151.8 L100.0,192.0 L95.0,151.8 Z M88.7,150.8 L71.6,187.5 L79.3,147.7 Z M73.6,144.8 L45.9,174.4 L65.5,138.9 Z M61.1,134.5 L25.6,154.1 L55.2,126.4 Z M52.3,120.7 L12.5,128.4 L49.2,111.3 Z M48.2,105.0 L8.0,100.0 L48.2,95.0 Z M49.2,88.7 L12.5,71.6 L52.3,79.3 Z M55.2,73.6 L25.6,45.9 L61.1,65.5 Z M65.5,61.1 L45.9,25.6 L73.6,55.2 Z M79.3,52.3 L71.6,12.5 L88.7,49.2 Z"/>
+      <circle cx="100" cy="100" r="52" fill="#ffffff"/>
+      <circle cx="100" cy="100" r="40" fill="none" stroke="#024a3c" stroke-width="18"/>
+    </svg>`;
+  }
+  function renderFallbackOverview(){
+    const mapEl = document.getElementById('mapEl');
+    mapEl.innerHTML = '<div class="map-overview"><div class="ov-compass">N ↑</div><div class="ov-fallback-note">نقشه‌ی زنده در دسترس نیست — نمای تقریبی</div></div>';
+    const container = mapEl.querySelector('.map-overview');
+    const domestic = branches.filter(b => !INTL_CITIES.includes(b.city));
+    const byCity = {};
+    domestic.forEach(b => {
+      if(!byCity[b.city]) byCity[b.city] = { lat:0, lng:0, count:0, city:b.city };
+      byCity[b.city].lat += b.lat; byCity[b.city].lng += b.lng; byCity[b.city].count++;
+    });
+    Object.values(byCity).forEach(c => {
+      const lat = c.lat / c.count, lng = c.lng / c.count;
+      const { xPct, yPct } = project(lat, lng);
+      const marker = document.createElement('div');
+      marker.className = 'ov-marker' + (activeTag === c.city ? ' active' : '');
+      marker.style.left = `${Math.max(4, Math.min(96, xPct))}%`;
+      marker.style.top = `${Math.max(8, Math.min(96, yPct))}%`;
+      marker.innerHTML = `
+        <div style="position:relative;">
+          ${sunMiniSVG()}
+          ${c.count > 1 ? `<div class="ov-badge">${c.count.toLocaleString('fa-IR')}</div>` : ''}
+        </div>
+        <div class="ov-label">${esc(c.city)}</div>
+      `;
+      marker.addEventListener('click', () => {
+        const btn = document.querySelector(`.tag-filter[data-tag="${CSS.escape(c.city)}"]`);
+        if(btn) btn.click();
+        document.querySelector('.list-col').scrollIntoView({ behavior:'smooth', block:'start' });
+      });
+      container.appendChild(marker);
+    });
+    if(mapHint) mapHint.textContent = 'روی هر شهر کلیک کنید تا لیست فیلتر شود';
+  }
+
+  function loadLeafletThenInit(){
+    if(typeof L !== 'undefined'){ // already loaded somehow
+      try{ initLeafletMap(); } catch(err){ console.error('[Alone Locator]', err); renderFallbackOverview(); }
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+    script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+    script.crossOrigin = 'anonymous';
+    script.async = false;
+    const timeout = setTimeout(() => {
+      console.error('[Alone Locator] Leaflet took too long to load (>7s), using fallback overview.');
+      renderFallbackOverview();
+    }, 7000);
+    script.onload = () => {
+      clearTimeout(timeout);
+      try{ initLeafletMap(); }
+      catch(err){ console.error('[Alone Locator] Leaflet loaded but failed to initialize:', err); renderFallbackOverview(); }
+    };
+    script.onerror = () => {
+      clearTimeout(timeout);
+      console.error('[Alone Locator] Leaflet script failed to load (network/blocked).');
+      renderFallbackOverview();
+    };
+    document.head.appendChild(script);
+  }
+  loadLeafletThenInit();
+
+  function selectBranch(index, panMap){
+    activeIndex = index;
+    const b = branches[index];
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+    const el = document.querySelector(`.card[data-index="${index}"]`);
+    if(el){ el.classList.add('active'); el.scrollIntoView({ block:'nearest', behavior:'smooth' }); }
+    if(mapReady){
+      Object.entries(leafletMarkers).forEach(([i, m]) => m.setIcon(L.divIcon({
+        html: alonePinSVG(Number(i) === index),
+        className:'',
+        iconSize:[Number(i)===index?46:38, (Number(i)===index?46:38)*1.3],
+        iconAnchor:[(Number(i)===index?46:38)/2, (Number(i)===index?46:38)*1.3],
+        popupAnchor:[0, -(Number(i)===index?46:38)*1.1]
+      })));
+      if(panMap !== false) leafletMap.flyTo(leafletMarkers[index].getLatLng(), Math.max(leafletMap.getZoom(), 12), { duration:.6 });
+      leafletMarkers[index].openPopup();
+    }
+  }
+
+  /* ---------- FILTER (by real city) / SORT / SEARCH ---------- */
+  const cityFilterGroup = document.getElementById('cityFilterGroup');
+  const cities = [...new Set(branches.map(b => b.city))];
+  cities.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'pill tag-filter';
+    btn.dataset.tag = c;
+    btn.textContent = c;
+    cityFilterGroup.appendChild(btn);
+  });
+
+  function wireTagFilters(){
+    document.querySelectorAll('.tag-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTag = btn.dataset.tag;
+        document.querySelectorAll('.tag-filter').forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+  }
+  wireTagFilters();
+
+  document.querySelectorAll('.sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(btn.dataset.sort === 'dist' && !userLatLng){ requestLocation(() => setSort(btn)); return; }
+      setSort(btn);
+    });
+  });
+  function setSort(btn){
+    sortMode = btn.dataset.sort;
+    document.querySelectorAll('.sort-btn').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  }
+
+  function toWa(num){ return '98' + num.replace(/[^0-9]/g,'').replace(/^0+/, ''); }
+
+  function render(){
+    const q = searchInput.value.trim();
+    let list = branches.map((b,i) => ({...b, _i:i}))
+      .filter(b => (!activeTag || b.city === activeTag) &&
+                   (!q || b.name.includes(q) || b.address.includes(q) || b.city.includes(q)));
+
+    if(userLatLng){
+      list = list.map(b => ({...b, dist:haversine(userLatLng.lat, userLatLng.lng, b.lat, b.lng)}));
+      if(sortMode === 'dist') list.sort((a,b) => a.dist - b.dist);
+    }
+
+    listTitle.textContent = `${list.length.toLocaleString('fa-IR')} شعبه یافت شد`;
+    listSub.textContent = q ? `موقعیت: ${q}` : (userLatLng ? 'موقعیت: نزدیک شما' : 'موقعیت: سراسر ایران و شعب بین‌المللی');
+
+    cardsWrap.innerHTML = "";
+    emptyState.style.display = list.length ? "none" : "block";
+
+    list.forEach(b => {
+      const contactBits = [];
+      if(b.phone) contactBits.push(`<a class="num" href="tel:+98${b.phone.replace(/[^0-9]/g,'').replace(/^0/,'')}">${esc(b.phone)}${b.phoneExt ? ' ('+esc(b.phoneExt)+')' : ''}</a>`);
+      if(b.whatsapp) contactBits.push(`<a target="_blank" rel="noopener" href="https://wa.me/${toWa(b.whatsapp)}">واتساپ: <span class="num">${esc(b.whatsapp)}</span></a>`);
+      if(b.email) contactBits.push(`<a href="mailto:${encodeURIComponent(b.email)}">${esc(b.email)}</a>`);
+      if(b.website) contactBits.push(`<a target="_blank" rel="noopener" href="https://${encodeURIComponent(b.website)}">${esc(b.website)}</a>`);
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.index = b._i;
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="tag-city">${esc(b.city)}</span>
+          ${b.dist !== undefined ? `<div class="card-dist">↗ <span class="num">${b.dist.toFixed(1)}</span> کیلومتر</div>` : ''}
+        </div>
+        <div class="card-name" style="margin-top:8px;">${esc(b.name)}</div>
+        <div class="card-addr">${esc(b.address)}</div>
+        ${b.hours ? `<div class="card-addr" style="margin-top:2px;">ساعات کاری: ${esc(b.hours)}</div>` : ''}
+        <div class="contact-row">${contactBits.join('')}</div>
+        ${b.note ? `<div class="card-addr" style="margin-top:8px;color:var(--gold);">${esc(b.note)}</div>` : ''}
+        <div class="card-actions">
+          <button class="btn-outline show-on-map" type="button" data-idx="${b._i}">نمایش در نقشه</button>
+          <a class="link-plain" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.address)}">مسیریابی</a>
+        </div>
+      `;
+      card.addEventListener('click', (e) => { if(!e.target.closest('a') && !e.target.closest('button')) selectBranch(b._i); });
+      card.querySelector('.show-on-map').addEventListener('click', (e) => { e.stopPropagation(); selectBranch(b._i); });
+      cardsWrap.appendChild(card);
+    });
+
+    if(activeIndex !== null){
+      const el = document.querySelector(`.card[data-index="${activeIndex}"]`);
+      if(el) el.classList.add('active');
+    }
+
+    if(!mapReady) renderFallbackOverview();
+  }
+
+  const locStatus = document.getElementById('locStatus');
+  function applyLocation(lat, lng, msg, cb){
+    userLatLng = { lat, lng };
+    setUserMarkerOnMap(lat, lng);
+    if(mapReady) leafletMap.flyTo([lat, lng], 8, { duration:.6 });
+    render();
+    const nearest = branches
+      .map((b, i) => ({ i, dist: haversine(lat, lng, b.lat, b.lng) }))
+      .sort((a, b) => a.dist - b.dist)[0];
+    if(nearest && !mapReady) selectBranch(nearest.i);
+    locStatus.textContent = msg;
+    if(cb) cb();
+  }
+
+  function requestLocation(cb){
+    locStatus.textContent = 'در حال دریافت موقعیت شما...';
+    if(!navigator.geolocation){ tryIpLocation(cb); return; }
+    navigator.geolocation.getCurrentPosition(
+      pos => applyLocation(pos.coords.latitude, pos.coords.longitude, '✓ بر اساس موقعیت دقیق شما.', cb),
+      () => tryIpLocation(cb),
+      { enableHighAccuracy:false, timeout:6000, maximumAge:300000 }
+    );
+  }
+
+  function tryIpLocation(cb){
+    locStatus.textContent = 'GPS در دسترس نیست؛ در حال تخمین موقعیت از روی IP...';
+    fetch('https://ipapi.co/json/').then(r => r.json()).then(data => {
+      if(data && data.latitude && data.longitude){
+        applyLocation(data.latitude, data.longitude, `✓ موقعیت تقریبی (${data.city || 'نامشخص'}) از روی IP شما تخمین زده شد.`, cb);
+      } else { showManualFallback(); }
+    }).catch(() => showManualFallback());
+  }
+
+  function showManualFallback(){
+    const cities = [...new Set(branches.map(b => b.city))];
+    locStatus.innerHTML = 'موقعیت به‌صورت خودکار پیدا نشد؛ شهر خودتان را انتخاب کنید: ' +
+      `<select id="manualCity" style="font-family:inherit;font-size:12px;border:1px solid var(--line);border-radius:3px;padding:3px 6px;">` +
+      `<option value="">شهر...</option>` +
+      cities.map(c => `<option value="${c}">${c}</option>`).join('') + `</select>`;
+    document.getElementById('manualCity').addEventListener('change', (e) => {
+      const b = branches.find(b => b.city === e.target.value);
+      if(b) applyLocation(b.lat, b.lng, `✓ بر اساس شهر انتخابی: ${b.city}`);
+    });
+  }
+
+  searchInput.addEventListener('input', render);
+  document.getElementById('clearBtn').addEventListener('click', () => { searchInput.value=""; render(); });
+  document.getElementById('nearBtn').addEventListener('click', () => requestLocation());
+
+  render();
+  console.log('[Alone Locator] init complete. cards rendered =', document.querySelectorAll('.card').length);
+</script>
+</div>
